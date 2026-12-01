@@ -146,6 +146,28 @@ th { color: var(--muted); font-weight: 700; font-size: 0.8rem; }
   font-weight: 700;
 }
 .pill.bad { background: rgba(232, 93, 76, 0.14); color: var(--coral); }
+.pill.ok-pill { background: rgba(0, 168, 154, 0.16); color: var(--teal-deep); }
+.ok {
+  color: var(--teal-deep);
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  margin: 0.35rem 0 0.6rem;
+}
+.sub { margin: 1.1rem 0 0.5rem; font-size: 0.98rem; }
+.policy-line { color: var(--muted); font-size: 0.84rem; }
+.muted { color: var(--muted); }
+.check-ok, .check-bad {
+  border-radius: 12px;
+  padding: 0.6rem 0.8rem;
+  margin: 0.4rem 0 0.8rem;
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+.check-ok { background: rgba(0, 168, 154, 0.14); color: var(--teal-deep); border: 1px solid rgba(0,168,154,0.3); }
+.check-bad { background: rgba(232, 93, 76, 0.12); color: var(--coral); border: 1px solid rgba(232,93,76,0.35); }
+.check-bad pre { margin: 0.4rem 0 0; white-space: pre-wrap; font-size: 0.78rem; }
+tr.row-closed td { opacity: 0.62; }
+tr.row-contend td { background: rgba(0, 168, 154, 0.07); }
 .stats {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));

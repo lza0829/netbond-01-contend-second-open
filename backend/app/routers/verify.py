@@ -1,7 +1,15 @@
 from __future__ import annotations
 from fastapi import APIRouter
+from pydantic import BaseModel
 from app.db import db
 from app.services.common import row_dict
+from app.services.faults import FAULT_SUPERSEDE_CRASH
+from app.services.projection import (
+    consistency_violations,
+    live_gate_projections,
+    rebuild_gate_projections,
+    recompute_contention,
+)
 
 router = APIRouter(tags=["核读廊"])
 
@@ -27,3 +35,56 @@ def summary():
             "有效凭证": valid_c,
             "在线灯亮": lit,
         }
+
+
+@router.get("/核读廊/争配行")
+def gate_event_rows():
+    """开闸事件流整表：争配结论的复算源（前端事件流表用）。"""
+    with db() as conn:
+        return [
+            row_dict(r)
+            for r in conn.execute("SELECT * FROM gate_events ORDER BY id DESC LIMIT 120").fetchall()
+        ]
+
+
+@router.get("/核读廊/争配/{device_id}")
+def contention(device_id: int):
+    """从 gate_events 事件流复算某设备的争配结论（后开成败/先开命运）。"""
+    with db() as conn:
+        return recompute_contention(conn, device_id)
+
+
+@router.get("/核读廊/争配/{device_id}/对拍")
+def contention_diff(device_id: int):
+    """事件流复算 vs 核读廊实时争配行，逐行对拍。"""
+    with db() as conn:
+        rebuilt = rebuild_gate_projections(conn, device_id)
+        live = live_gate_projections(conn, device_id)
+        return {
+            "device_id": device_id,
+            "事件流复算": rebuilt,
+            "核读廊实时": live,
+            "一致": rebuilt == live,
+        }
+
+
+@router.get("/核读廊/自检")
+def self_check():
+    """跨表互证：配网闸/凭证匣/事件流/核读廊对不上即列出问题。"""
+    with db() as conn:
+        problems = consistency_violations(conn)
+        return {"通过": not problems, "问题": problems}
+
+
+class FaultIn(BaseModel):
+    enabled: bool
+
+
+@router.post("/核读廊/故障/挤开半截崩")
+def toggle_fault(body: FaultIn):
+    """验收演练用：开/关挤开半截故障注入。"""
+    with db() as conn:
+        from app.services.faults import set_switch
+        set_switch(conn, FAULT_SUPERSEDE_CRASH, body.enabled, note="挤开流程中途崩，验整事务回滚")
+        row = conn.execute("SELECT * FROM fault_switches WHERE name=?", (FAULT_SUPERSEDE_CRASH,)).fetchone()
+        return row_dict(row)

@@ -28,7 +28,8 @@ def issue_cred(body: IssueIn):
         if s["device_id"] != body.device_id:
             raise HTTPException(400, "会话与设备不匹配")
         if s["status"] not in ("开闸中", "握手中"):
-            raise HTTPException(409, "会话未开闸，拒下发")
+            hint = "会话已被挤开作废，拒下发" if s["status"] == "已挤开" else f"会话未开闸（{s['status']}），拒下发"
+            raise HTTPException(409, hint)
         ver = (
             conn.execute(
                 "SELECT COALESCE(MAX(token_ver),0)+1 AS v FROM credentials WHERE device_id=?",

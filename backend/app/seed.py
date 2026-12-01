@@ -33,3 +33,6 @@ def seed_if_empty() -> None:
         conn.execute(
             "INSERT INTO join_rules(id, window_sec, contend, rollback_default, rotate_policy) VALUES (1,120,'互斥拒开','收回凭证','旧证即废')"
         )
+        conn.execute(
+            "INSERT INTO fault_switches(name, enabled, note) VALUES ('挤开半截崩', 0, '默认关闭，验收演练用')"
+        )

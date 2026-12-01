@@ -12,10 +12,10 @@ export default function Rules() {
       <h2>配网规</h2>
       <div className="row">
         <label>窗秒 <input type="number" value={rules.window_sec} onChange={(e) => setRules({ ...rules, window_sec: Number(e.target.value) })} /></label>
-        <label>争配
+        <label>争配拨杆
           <select value={rules.contend} onChange={(e) => setRules({ ...rules, contend: e.target.value })}>
-            <option>互斥拒开</option>
-            <option>允许并行</option>
+            <option value="互斥拒开">互斥拒开（后开硬拒·先开继续）</option>
+            <option value="挤开先开">挤开先开（后开成功·先开作废）</option>
           </select>
         </label>
         <label>回退默认

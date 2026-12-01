@@ -25,6 +25,10 @@ def advance(body: StepIn):
         s = conn.execute("SELECT * FROM join_sessions WHERE id=?", (body.session_id,)).fetchone()
         if not s:
             raise HTTPException(404, "会话不存在")
+        if s["status"] == "已挤开":
+            raise HTTPException(409, "会话已被挤开作废，不得再推进握手")
+        if s["status"] in ("已回退", "已关闸", "握手失败", "已入网"):
+            raise HTTPException(409, f"会话已收口（{s['status']}），不可握手")
         if s["status"] not in ("开闸中", "握手中"):
             raise HTTPException(409, "会话不可握手")
         n = conn.execute(
